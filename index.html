@@ -106,18 +106,18 @@
             </div>
 
             <!-- Final Question Buttons (Endless Loop) -->
-            <div id="finalButtons" class="hidden flex-wrap items-center justify-center gap-4 pt-2 min-h-[76px]">
+            <div id="finalButtons" class="hidden relative flex-col sm:flex-row flex-wrap items-center justify-center gap-4 pt-2 min-h-[120px]">
                 <button 
                     id="yesBtn" 
                     onclick="handleYes()"
-                    class="btn-transition px-8 py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold rounded-full shadow-lg hover:shadow-pink-300/60 transform hover:scale-105 active:scale-95 text-base sm:text-lg">
+                    class="btn-transition relative z-10 px-8 py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold rounded-full shadow-lg hover:shadow-pink-300/60 active:scale-95 text-base sm:text-lg max-w-full">
                     Yes, I'd love to! 💕
                 </button>
                 
                 <button 
                     id="noBtn" 
                     onclick="handleNo()"
-                    class="btn-transition px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-full shadow-sm active:scale-95 text-sm sm:text-base">
+                    class="btn-transition relative z-30 px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-full shadow-md active:scale-95 text-sm sm:text-base shrink-0">
                     No
                 </button>
             </div>
@@ -230,14 +230,39 @@
         ];
 
         const noMessages = [
-            "Are you sure? 🥺",
-            "Think again! 💕",
-            "Pretty please? 🌹",
+            "No? Are you sure? 🥺",
+            "Really? Think about it! 💕",
+            "Think again, pretty please! 🌹",
+            "Pleaseee? I planned something special! ✨",
             "I'll bring your favorite snacks! 🍫",
             "Don't break my heart! 😢",
-            "Okay, one more chance! ✨",
+            "You're really making me beg, huh? 🥺",
+            "Okay, one more chance! 💖",
             "Wrong button! Try the pink one 😉",
-            "I'm not giving up! 💖"
+            "I'll give you extra hugs! 🤗",
+            "What if I say pretty please with a cherry on top? 🍒",
+            "You know you want to say yes! 😊",
+            "I promise it'll be the best date ever! 🎉",
+            "Still saying no? Nice try! 😂",
+            "I'm not giving up until you say YES! 💘"
+        ];
+
+        const noButtonLabels = [
+            "No",
+            "Really?",
+            "Think again",
+            "Pleaseee",
+            "Are you sure?",
+            "Don't do this",
+            "Pretty please",
+            "Last chance?",
+            "Nope?",
+            "Still no?",
+            "Come on!",
+            "Please 🥺",
+            "Try again",
+            "Wrong button",
+            "Just say yes!"
         ];
 
         let currentQuestion = 0;
@@ -291,7 +316,7 @@
                 emojiEl.innerText = "🥂✨";
                 titleEl.innerText = "Happy New Year!";
                 subtitleEl.innerText = "Another year with you is the best gift I could ever ask for.";
-                promptEl.innerText = "Will you go on a special New Year's date with me? 💖";
+                promptEl.innerText = "Will you go on a special New Year's MAKEOUT with me? 💖";
 
                 optionsContainer.classList.add('hidden');
                 finalButtons.classList.remove('hidden');
@@ -303,14 +328,34 @@
             const subTextEl = document.getElementById('subText');
             const yesBtn = document.getElementById('yesBtn');
             const noBtn = document.getElementById('noBtn');
+            const finalButtons = document.getElementById('finalButtons');
 
             subTextEl.innerText = noMessages[noClickCount % noMessages.length];
-            noBtn.innerText = noClickCount % 2 === 0 ? "Still no?" : "Try again 😉";
+            noBtn.innerText = noButtonLabels[noClickCount % noButtonLabels.length];
             noClickCount++;
 
-            // Grow the Yes button each time
-            yesScale = Math.min(yesScale + 0.14, 1.85);
-            yesBtn.style.transform = `scale(${yesScale})`;
+            // Keep growing the Yes button bigger on every single click
+            yesScale += 0.12;
+            yesBtn.style.fontSize = `${Math.min(1 + (yesScale - 1) * 0.65, 2.2)}rem`;
+            yesBtn.style.padding = `${12 + (yesScale - 1) * 14}px ${32 + (yesScale - 1) * 24}px`;
+
+            // Playfully move the No button to a random spot (sometimes floating right over Yes!)
+            const containerRect = finalButtons.getBoundingClientRect();
+            const noRect = noBtn.getBoundingClientRect();
+            const maxX = Math.max(0, containerRect.width - noRect.width);
+            const maxY = Math.max(0, containerRect.height - noRect.height);
+
+            // Switch to absolute positioning inside the button area so it can hop around freely
+            noBtn.style.position = 'absolute';
+            noBtn.style.zIndex = '30';
+
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            const randomRotate = (Math.random() - 0.5) * 20; // slight playful tilt
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            noBtn.style.transform = `rotate(${randomRotate}deg)`;
         }
 
         function handleYes() {
